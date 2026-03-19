@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>เครื่องมือคำนวณทุนและสินค้าต่างๆ | BY Tawan</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #9f44d3 100%);
+            min-height: 100vh;
+            padding: clamp(15px, 3vw, 30px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* เอฟเฟกต์พื้นหลัง */
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.05) 0%, transparent 30%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header - responsive */
+        .header {
+            text-align: center;
+            margin-bottom: clamp(25px, 5vw, 40px);
+        }
+
+        .header h1 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            font-weight: 700;
+            color: white;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+            line-height: 1.3;
+            padding: 0 10px;
+        }
+
+        .header h1 i {
+            margin: 0 clamp(5px, 2vw, 15px);
+            color: #ffd700;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+        }
+
+        .header .subtitle {
+            font-size: clamp(1rem, 3vw, 1.4rem);
+            color: rgba(255,255,255,0.9);
+            background: rgba(0,0,0,0.2);
+            display: inline-block;
+            padding: clamp(8px, 2vw, 10px) clamp(20px, 5vw, 30px);
+            border-radius: 60px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-top: 10px;
+        }
+
+        /* Grid Layout - responsive */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+            gap: clamp(15px, 3vw, 25px);
+            margin-bottom: 30px;
+        }
+
+        /* Card สไตล์หรู */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: clamp(30px, 5vw, 40px) clamp(15px, 3vw, 20px) clamp(30px, 5vw, 40px) clamp(15px, 3vw, 20px);
+            padding: clamp(20px, 4vw, 30px);
+            box-shadow: 0 25px 50px -8px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.2) inset;
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(255,215,0,0.3);
+            height: fit-content;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* ปรับสำหรับมือถือ */
+        @media (max-width: 600px) {
+            .card:hover {
+                transform: none; /* ไม่มี hover บนมือถือ */
+            }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 2vw, 15px);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .card-icon {
+            width: clamp(50px, 8vw, 60px);
+            height: clamp(50px, 8vw, 60px);
+            background: linear-gradient(135deg, #667eea, #9f44d3);
+            border-radius: clamp(15px, 3vw, 20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .card-header h2 {
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            font-weight: 600;
+            color: #333;
+            line-height: 1.3;
+        }
+
+        .card-header h2 span {
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            color: #888;
+            display: block;
+            font-weight: 400;
+        }
+
+        /* ฟอร์ม */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group label i {
+            color: #9f44d3;
+            margin-right: 8px;
+            width: 20px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input, .input-wrapper select {
+            width: 100%;
+            padding: clamp(12px, 3vw, 15px) clamp(15px, 4vw, 20px);
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+            border: 2px solid #e0e0e0;
+            border-radius: clamp(15px, 3vw, 20px);
+            font-family: 'Prompt', sans-serif;
+            transition: all 0.3s;
+            background: #f8f8f8;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        /* ปรับขนาด input สำหรับมือถือ */
+        @media (max-width: 600px) {
+            .input-wrapper input, .input-wrapper select {
+                font-size: 16px; /* ป้องกัน zoom บน iOS */
+                padding: 15px;
+            }
+        }
+
+        .input-wrapper input:focus, .input-wrapper select:focus {
+            outline: none;
+            border-color: #9f44d3;
+            background: white;
+            box-shadow: 0 5px 15px rgba(159, 68, 211, 0.2);
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: clamp(15px, 4vw, 20px);
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-weight: 500;
+            z-index: 2;
+        }
+
+        .input-prefix + input {
+            padding-left: clamp(45px, 10vw, 60px);
+        }
+
+        /* ผลลัพธ์ */
+        .result-box {
+            background: linear-gradient(135deg, #f8f9ff, #f0f0fa);
+            border-radius: clamp(20px, 4vw, 25px);
+            padding: clamp(15px, 3vw, 20px);
+            margin-top: 20px;
+            border: 2px dashed #9f44d3;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(8px, 2vw, 12px) 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            color: #555;
+        }
+
+        .result-value {
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            font-weight: 700;
+            color: #9f44d3;
+            word-break: break-word;
+        }
+
+        .result-value.success { color: #00b894; }
+        .result-value.warning { color: #fdcb6e; }
+        .result-value.danger { color: #d63031; }
+
+        /* ปุ่มคำนวณ */
+        .btn-calculate {
+            width: 100%;
+            padding: clamp(15px, 4vw, 18px);
+            background: linear-gradient(135deg, #667eea, #9f44d3);
+            border: none;
+            color: white;
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(103, 126, 234, 0.3);
+            font-family: 'Prompt', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-calculate:active {
+            transform: translateY(2px);
+            box-shadow: 0 5px 10px rgba(103, 126, 234, 0.3);
+        }
+
+        .btn-calculate i {
+            margin-right: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 60px 60px 30px 30px;
+            padding: clamp(20px, 4vw, 30px) clamp(20px, 5vw, 40px);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: clamp(15px, 3vw, 20px);
+        }
+
+        .brand {
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #9f44d3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            width: 100%;
+            text-align: center;
+        }
+
+        @media (min-width: 768px) {
+            .brand {
+                width: auto;
+                text-align: left;
+            }
+        }
+
+        .hashtags {
+            display: flex;
+            gap: clamp(8px, 2vw, 10px);
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .hashtags {
+                width: auto;
+            }
+        }
+
+        .hashtag {
+            background: #f0f0f0;
+            padding: clamp(6px, 2vw, 8px) clamp(12px, 3vw, 18px);
+            border-radius: 50px;
+            color: #555;
+            font-weight: 500;
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+            white-space: nowrap;
+        }
+
+        .facebook-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #1877f2;
+            color: white;
+            padding: clamp(10px, 3vw, 12px) clamp(15px, 4vw, 25px);
+            border-radius: 50px;
+            text-decoration: none;
+            transition: 0.3s;
+            font-weight: 500;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            width: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (min-width: 768px) {
+            .facebook-link {
+                width: auto;
+            }
+        }
+
+        .facebook-link:active {
+            transform: scale(0.98);
+            background: #0c5a9e;
+        }
+
+        .facebook-link i {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+        }
+
+        .contact-message {
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+            color: #666;
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            padding: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50px;
+        }
+
+        .contact-message i {
+            color: #9f44d3;
+            margin: 0 5px;
+        }
+
+        /* ตัวช่วย spacing */
+        .mt-2 { margin-top: 10px; }
+        .mt-3 { margin-top: 15px; }
+        .mt-4 { margin-top: 20px; }
+        .text-center { text-align: center; }
+
+        /* ปรับ scroll */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-calculator"></i>
+                เครื่องมือคำนวณทุนและสินค้าต่างๆ
+                <i class="fas fa-chart-line"></i>
+            </h1>
+            <div class="subtitle">
+                <i class="fas fa-lightbulb"></i>
+                วางแผนการลงทุนอย่างชาญฉลาด ค่อยๆเป็นค่อยๆไป
+                <i class="fas fa-lightbulb"></i>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard">
+            <!-- การ์ด 1: คำนวณทุนเบื้องต้น -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h2>คำนวณทุนเบื้องต้น <span>Initial Capital</span></h2>
+                </div>
+                
+                <div class="input-group">
+                    <label><i class="fas fa-box"></i> ราคาทุนต่อหน่วย (บาท)</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">฿</span>
+                        <input type="number" id="costPerUnit" value="0" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-truck"></i> ค่าขนส่ง/ค่าดำเนินการ (บาท)</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">฿</span>
+                        <input type="number" id="shippingCost" value="0" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-percent"></i> ค่าใช้จ่ายอื่นๆ (%)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="otherCostPercent" value="0" min="0" max="100" step="0.1" placeholder="0">
+                        <span style="position: absolute; right: clamp(15px, 4vw, 20px); top: 50%; transform: translateY(-50%); color: #888;">%</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-cubes"></i> จำนวนสินค้าที่ต้องการ</label>
+                    <input type="number" id="productQuantity" value="1" min="1" step="1" placeholder="1">
+                </div>
+
+                <button class="btn-calculate" onclick="calculateBasicCapital()">
+                    <i class="fas fa-calculator"></i> คำนวณทุนรวม
+                </button>
+
+                <div class="result-box" id="basicResult">
+                    <div class="result-item">
+                        <span class="result-label">ทุนต่อหน่วย (รวมค่าขนส่ง)</span>
+                        <span class="result-value" id="costPerUnitTotal">0.00 บาท</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">ทุนรวมทั้งหมด</span>
+                        <span class="result-value" id="totalCapital">0.00 บาท</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ด 2: คำนวณราคาขายและกำไร -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h2>คำนวณราคาขายและกำไร <span>Profit Calculator</span></h2>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-money-bill"></i> ต้นทุนต่อหน่วย (บาท)</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">฿</span>
+                        <input type="number" id="costForProfit" value="0" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-tag"></i> ราคาขายต่อหน่วย (บาท)</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">฿</span>
+                        <input type="number" id="sellingPrice" value="0" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-chart-line"></i> จำนวนที่คาดว่าจะขายได้</label>
+                    <input type="number" id="expectedSales" value="1" min="1" step="1" placeholder="1">
+                </div>
+
+                <button class="btn-calculate" onclick="calculateProfit()">
+                    <i class="fas fa-chart-bar"></i> คำนวณกำไร
+                </button>
+
+                <div class="result-box" id="profitResult">
+                    <div class="result-item">
+                        <span class="result-label">กำไรต่อหน่วย</span>
+                        <span class="result-value success" id="profitPerUnit">0.00 บาท</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">กำไรทั้งหมด</span>
+                        <span class="result-value success" id="totalProfit">0.00 บาท</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">อัตรากำไร</span>
+                        <span class="result-value" id="profitMargin">0.00%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ด 3: รายการสินค้าหลายรายการ -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-list-ul"></i>
+                    </div>
+                    <h2>รายการสินค้าหลายรายการ <span>Multi Products</span></h2>
+                </div>
+
+                <div id="productList" class="product-list" style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+                    <!-- ไม่มีสินค้าตัวอย่าง -->
+                </div>
+
+                <button class="btn-add" onclick="addProduct()" style="width: 100%; padding: 12px; background: #00b894; color: white; border: none; border-radius: 15px; cursor: pointer; font-size: 1rem; margin: 10px 0; font-family: 'Prompt', sans-serif;">
+                    <i class="fas fa-plus"></i> เพิ่มสินค้า
+                </button>
+
+                <button class="btn-calculate" onclick="calculateAllProducts()">
+                    <i class="fas fa-chart-simple"></i> คำนวณทั้งหมด
+                </button>
+
+                <div class="result-box" id="multiProductResult">
+                    <div class="result-item">
+                        <span class="result-label">ทุนรวมทั้งหมด</span>
+                        <span class="result-value" id="totalCostAll">0.00 บาท</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">รายได้รวมทั้งหมด</span>
+                        <span class="result-value" id="totalRevenueAll">0.00 บาท</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">กำไรสุทธิ</span>
+                        <span class="result-value success" id="totalProfitAll">0.00 บาท</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ด 4: เครื่องมือวางแผน -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h2>เครื่องมือวางแผน <span>Planning Tools</span></h2>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-bullseye"></i> เป้าหมายกำไรที่ต้องการ (บาท)</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">฿</span>
+                        <input type="number" id="targetProfit" value="0" min="0" step="0.01" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-cube"></i> กำไรต่อหน่วย (บาท)</label>
+                    <div class="input-wrapper">
+                        <span class="input-prefix">฿</span>
+                        <input type="number" id="profitPerUnitPlan" value="0" min="0" step="0.01" placeholder="0">
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="calculatePlan()">
+                    <i class="fas fa-bullseye"></i> วางแผนการขาย
+                </button>
+
+                <div class="result-box" id="planResult">
+                    <div class="result-item">
+                        <span class="result-label">ต้องขายจำนวน</span>
+                        <span class="result-value" id="unitsNeeded">0 ชิ้น</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">ยอดขายรวมที่ต้องทำ</span>
+                        <span class="result-value" id="revenueNeeded">0.00 บาท</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center" style="padding: 15px; background: #fff3cd; border-radius: 15px; color: #856404;">
+                    <i class="fas fa-lightbulb"></i>
+                    <strong>เคล็ดลับ:</strong> ค่อยๆเป็นค่อยๆไป เริ่มจากน้อยๆ แล้วเพิ่มทีละขั้น อย่าหักโหมเกินไปนะ!
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="brand">
+                <i class="fas fa-crown"></i> เครื่องมือคำนวณ BY Tawan
+            </div>
+            
+            <div class="hashtags">
+                <span class="hashtag">#รายได้เสริม</span>
+                <span class="hashtag">#เพื่อน</span>
+                <span class="hashtag">#ค่อยๆไปทีละสเต็ป</span>
+            </div>
+
+            <a href="https://www.facebook.com/share/1H5T76tugD/" target="_blank" class="facebook-link">
+                <i class="fab fa-facebook"></i> Facebook
+            </a>
+
+            <div class="contact-message">
+                <i class="fas fa-comment-dots"></i>
+                หากมีปัญหาตรงไหน จิ้มที่นี่แล้วทักมาคุยได้เสมอเพื่อน
+                <i class="fas fa-heart" style="color: #ff6b6b;"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ตัวแปรนับจำนวนสินค้า
+        let productCount = 0;
+
+        // ฟังก์ชันคำนวณทุนเบื้องต้น
+        function calculateBasicCapital() {
+            const costPerUnit = parseFloat(document.getElementById('costPerUnit').value) || 0;
+            const shippingCost = parseFloat(document.getElementById('shippingCost').value) || 0;
+            const otherCostPercent = parseFloat(document.getElementById('otherCostPercent').value) || 0;
+            const quantity = parseInt(document.getElementById('productQuantity').value) || 1;
+
+            const otherCost = (costPerUnit * quantity) * (otherCostPercent / 100);
+            const totalCostPerUnit = costPerUnit + (shippingCost / quantity) + (otherCost / quantity);
+            const totalCapital = (costPerUnit * quantity) + shippingCost + otherCost;
+
+            document.getElementById('costPerUnitTotal').innerText = totalCostPerUnit.toFixed(2) + ' บาท';
+            document.getElementById('totalCapital').innerText = totalCapital.toFixed(2) + ' บาท';
+        }
+
+        // ฟังก์ชันคำนวณกำไร
+        function calculateProfit() {
+            const cost = parseFloat(document.getElementById('costForProfit').value) || 0;
+            const price = parseFloat(document.getElementById('sellingPrice').value) || 0;
+            const sales = parseInt(document.getElementById('expectedSales').value) || 1;
+
+            const profitPerUnit = price - cost;
+            const totalProfit = profitPerUnit * sales;
+            const profitMargin = cost > 0 ? (profitPerUnit / cost) * 100 : 0;
+
+            document.getElementById('profitPerUnit').innerText = profitPerUnit.toFixed(2) + ' บาท';
+            document.getElementById('totalProfit').innerText = totalProfit.toFixed(2) + ' บาท';
+            
+            const marginElement = document.getElementById('profitMargin');
+            marginElement.innerText = profitMargin.toFixed(2) + '%';
+            
+            if (profitMargin >= 50) marginElement.className = 'result-value success';
+            else if (profitMargin >= 20) marginElement.className = 'result-value warning';
+            else marginElement.className = 'result-value danger';
+        }
+
+        // เพิ่มสินค้า (ไม่มีตัวอย่าง)
+        function addProduct() {
+            const productList = document.getElementById('productList');
+            const newProduct = document.createElement('div');
+            newProduct.className = 'product-item';
+            newProduct.id = `product-${productCount}`;
+            newProduct.style.cssText = `
+                background: #f0f0f8;
+                border-radius: 20px;
+                padding: 15px;
+                margin-bottom: 10px;
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 10px;
+            `;
+            
+            // สร้าง input fields
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.placeholder = 'ชื่อสินค้า';
+            nameInput.id = `productName-${productCount}`;
+            nameInput.style.cssText = 'padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-family: Prompt, sans-serif; width: 100%;';
+            
+            const costInput = document.createElement('input');
+            costInput.type = 'number';
+            costInput.placeholder = 'ทุน (บาท)';
+            costInput.id = `productCost-${productCount}`;
+            costInput.min = '0';
+            costInput.step = '0.01';
+            costInput.value = '0';
+            costInput.style.cssText = 'padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-family: Prompt, sans-serif; width: 100%;';
+            
+            const priceInput = document.createElement('input');
+            priceInput.type = 'number';
+            priceInput.placeholder = 'ราคาขาย (บาท)';
+            priceInput.id = `productPrice-${productCount}`;
+            priceInput.min = '0';
+            priceInput.step = '0.01';
+            priceInput.value = '0';
+            priceInput.style.cssText = 'padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-family: Prompt, sans-serif; width: 100%;';
+            
+            const removeBtn = document.createElement('button');
+            removeBtn.innerHTML = '<i class="fas fa-times"></i> ลบ';
+            removeBtn.style.cssText = 'background: #ff7675; color: white; border: none; padding: 12px; border-radius: 12px; cursor: pointer; font-family: Prompt, sans-serif; width: 100%;';
+            removeBtn.onclick = function() { removeProduct(productCount-1); };
+            
+            newProduct.appendChild(nameInput);
+            newProduct.appendChild(costInput);
+            newProduct.appendChild(priceInput);
+            newProduct.appendChild(removeBtn);
+            
+            productList.appendChild(newProduct);
+            productCount++;
+        }
+
+        // ลบสินค้า
+        function removeProduct(id) {
+            if (productCount > 0) {
+                const element = document.getElementById(`product-${id}`);
+                if (element) {
+                    element.remove();
+                    productCount--;
+                    calculateAllProducts();
+                }
+            }
+        }
+
+        // คำนวณสินค้าทั้งหมด
+        function calculateAllProducts() {
+            let totalCost = 0;
+            let totalRevenue = 0;
+
+            for (let i = 0; i < productCount; i++) {
+                const costInput = document.getElementById(`productCost-${i}`);
+                const priceInput = document.getElementById(`productPrice-${i}`);
+                
+                if (costInput && priceInput) {
+                    const cost = parseFloat(costInput.value) || 0;
+                    const price = parseFloat(priceInput.value) || 0;
+                    
+                    totalCost += cost;
+                    totalRevenue += price;
+                }
+            }
+
+            const totalProfit = totalRevenue - totalCost;
+
+            document.getElementById('totalCostAll').innerText = totalCost.toFixed(2) + ' บาท';
+            document.getElementById('totalRevenueAll').innerText = totalRevenue.toFixed(2) + ' บาท';
+            document.getElementById('totalProfitAll').innerText = totalProfit.toFixed(2) + ' บาท';
+        }
+
+        // คำนวณแผนการขาย
+        function calculatePlan() {
+            const target = parseFloat(document.getElementById('targetProfit').value) || 0;
+            const profitPerUnit = parseFloat(document.getElementById('profitPerUnitPlan').value) || 0;
+
+            if (profitPerUnit > 0) {
+                const unitsNeeded = Math.ceil(target / profitPerUnit);
+                const revenueNeeded = unitsNeeded * profitPerUnit;
+                document.getElementById('unitsNeeded').innerText = unitsNeeded + ' ชิ้น';
+                document.getElementById('revenueNeeded').innerText = revenueNeeded.toFixed(2) + ' บาท';
+            } else {
+                document.getElementById('unitsNeeded').innerText = '0 ชิ้น';
+                document.getElementById('revenueNeeded').innerText = '0.00 บาท';
+            }
+        }
+
+        // ตั้งค่าเริ่มต้น (ไม่มีสินค้าตัวอย่าง)
+        window.onload = function() {
+            // ตั้งค่าเริ่มต้นให้เป็น 0 หมด
+            calculateBasicCapital();
+            calculateProfit();
+            calculateAllProducts();
+            calculatePlan();
+        };
+
+        // ปรับ layout สำหรับมือถือ
+        function checkMobile() {
+            if (window.innerWidth <= 600) {
+                document.body.style.padding = '10px';
+            } else {
+                document.body.style.padding = '30px 20px';
+            }
+        }
+
+        window.addEventListener('load', checkMobile);
+        window.addEventListener('resize', checkMobile);
+    </script>
+</body>
+</html>
